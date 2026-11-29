@@ -20,7 +20,7 @@ for(const [engineName,engine] of Object.entries({chromium,webkit})){
         const fixtures={
           store_settings:[{key:"orders_open",value:fixtureState!=="closed"}],
           menu_availability:[...["category_pipocas","category_fatias"].map(item_key=>({item_key,status:"available"})),...TRUFADAS_ACTIVE_ITEM_KEYS.map(item_key=>({item_key,status:"available"}))],
-          public_crocante_inventory:TRUFADAS_ACTIVE_ITEM_KEYS.map(item_key=>({item_key,available:fixtureState==="sold"?0:4})),
+          public_crocante_inventory:TRUFADAS_ACTIVE_ITEM_KEYS.map(item_key=>({item_key,available:fixtureState==="sold"||item_key==="trufada_oreo_p"?0:4})),
           public_slice_preorder:null,
         };
         const table=url.pathname.split("/").pop();
@@ -54,7 +54,7 @@ for(const [engineName,engine] of Object.entries({chromium,webkit})){
       assert.ok(entrance.documentWidth<=entrance.innerWidth+1);
       if(width===390||width===320)await page.screenshot({path:output+"/"+engineName+"-"+width+"-sabor.png"});
 
-      assert.equal(await page.locator(".limited-cup-duo-item").count(),3);
+      assert.equal(await page.locator(".limited-cup-duo-item").count(),4);
       await page.locator(".limited-cup-duo-item").nth(0).click();
       await page.locator("#crocantes-tamanhos").waitFor();
       assert.equal(await page.locator("#crocantes-quantidade").count(),0);
@@ -81,6 +81,17 @@ for(const [engineName,engine] of Object.entries({chromium,webkit})){
       await page.getByRole("button",{name:"Aumentar quantidade de pacotes"}).click();
       assert.match(await page.locator(".limited-cup-buy-estimate").innerText(),/37,80/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+      await page.locator(".limited-cup-duo-item").last().click();
+      assert.equal(await page.getByRole("button",{name:/Oreo, pacote P,.*14,90/}).isDisabled(),true);
+      await page.getByRole("button",{name:/Oreo, pacote M,.*16,90/}).click();
+      await page.locator("#crocantes-quantidade").waitFor();
+      assert.match(await page.locator(".limited-cup-buy-estimate").innerText(),/16,90/);
+      await page.getByRole("button",{name:"Aumentar quantidade de pacotes"}).click();
+      assert.match(await page.locator(".limited-cup-buy-estimate").innerText(),/33,80/);
+      await page.getByRole("button",{name:/Oreo, pacote G,.*18,90/}).click();
+      await page.getByRole("button",{name:"Aumentar quantidade de pacotes"}).click();
+      assert.match(await page.locator(".limited-cup-buy-estimate").innerText(),/37,80/);
+      assert.equal(new URL(page.url()).searchParams.get("sabor"),"oreo");
       const photos=await page.locator(".limited-cup-duo-item img").evaluateAll(items=>items.map(img=>({name:new URL(img.currentSrc||img.src).pathname,loaded:img.complete&&img.naturalWidth>0})));
       assert.ok(photos.every(img=>img.loaded),"Fotos reais devem carregar");
       if(width===390||width===320||width===1440)await page.screenshot({path:output+"/"+engineName+"-"+width+"-pedido.png"});

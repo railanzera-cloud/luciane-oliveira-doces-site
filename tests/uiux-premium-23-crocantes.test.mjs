@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 const page=readFileSync("app/page.tsx","utf8"),css=readFileSync("app/storefront-vitrine-editorial-experiment.css","utf8"),rel=readFileSync("app/limited-cup-release.ts","utf8");
-test("vitrine oferece três sabores individuais sem mistura de sabores",()=>{
-  assert.match(page,/TRUFADA_PRODUCT_IDS = \["crocante-ninho", "trufada-pacoca", "trufada-coco-queimado"\]/);
+test("vitrine oferece quatro sabores individuais sem mistura de sabores",()=>{
+  assert.match(page,/TRUFADA_PRODUCT_IDS = \["crocante-ninho", "trufada-pacoca", "trufada-coco-queimado", "trufada-oreo"\]/);
   assert.match(page,/TRUFADA_PRODUCT_IDS\.map/);
   assert.match(page,/aria-pressed=\{selected\}/);
   assert.match(page,/cupVariant\?\.price/);

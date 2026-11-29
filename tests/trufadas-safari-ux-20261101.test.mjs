@@ -6,10 +6,12 @@ import { quoteCartItems } from "../supabase/functions/_shared/commerce-catalog.m
 const page = readFileSync("app/page.tsx","utf8");
 const css = readFileSync("app/storefront-vitrine-editorial-experiment.css","utf8");
 
-test("Safari: três sabores ficam juntos no mobile, sem cartão isolado", () => {
+test("Safari: quatro sabores ficam juntos no mobile, sem cartão isolado", () => {
   assert.match(css, /Safari UX refinement 20261101 - final/);
   assert.match(css, /\.limited-cup-duo\.is-trio\s*\{\s*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /\.limited-cup-duo\.is-trio \.limited-cup-duo-item:last-child\s*\{\s*grid-column:\s*auto;/);
+  assert.match(css, /\.limited-cup-duo\.is-trio\.is-quartet\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(min-width:760px\).*\.is-quartet\s*\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(page, /TRUFADA_PRODUCT_IDS\.map/);
   assert.match(page, /aria-pressed=\{selected\}/);
   assert.match(page, /selected \? "Selecionado" : "Escolher"/);
