@@ -8,11 +8,12 @@ import {
   getTrufadaVariant,
 } from "../supabase/functions/_shared/trufadas-variants.mjs";
 
-test("Trufadas PMG: matriz confirmada de nove combinacoes e precos em centavos", () => {
+test("Trufadas PMG: matriz confirmada de doze combinacoes e precos em centavos", () => {
   const expected = {
     "crocante-ninho": [1590, 1890, 2090],
     "trufada-pacoca": [1490, 1690, 1890],
     "trufada-coco-queimado": [1490, 1690, 1890],
+    "trufada-oreo": [1490, 1690, 1890],
   };
   assert.deepEqual(TRUFADAS_SIZES, ["p", "m", "g"]);
   for (const [id, prices] of Object.entries(expected)) {
@@ -22,8 +23,8 @@ test("Trufadas PMG: matriz confirmada de nove combinacoes e precos em centavos",
 });
 
 test("Trufadas PMG: cada combinacao tem chave de estoque unica e nao legada", () => {
-  assert.equal(TRUFADAS_ACTIVE_ITEM_KEYS.length, 9);
-  assert.equal(new Set(TRUFADAS_ACTIVE_ITEM_KEYS).size, 9);
+  assert.equal(TRUFADAS_ACTIVE_ITEM_KEYS.length, 12);
+  assert.equal(new Set(TRUFADAS_ACTIVE_ITEM_KEYS).size, 12);
   const historicalKeys = Object.values(TRUFADAS_LEGACY).map(item => item.itemKey);
   assert.equal(TRUFADAS_ACTIVE_ITEM_KEYS.some(key => historicalKeys.includes(key)), false);
   assert.equal(TRUFADAS_LEGACY["crocante-ninho"].variantId, "400ml");

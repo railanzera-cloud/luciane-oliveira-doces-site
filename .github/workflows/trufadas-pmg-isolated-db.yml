@@ -3,8 +3,10 @@ on:
   push:
     branches:
       - work/trufadas-variantes-pmg-20261101
+      - integrate/comercial-desempenho-pagamentos-massa-branca-20261126
     paths:
       - 'tests/trufadas-pmg/**'
+      - 'supabase/migrations/20261129154500_trufadas_oreo_pmg.sql'
       - 'supabase/migrations/20261101160000_trufadas_pmg_nove_skus_20261101.sql'
       - '.github/workflows/trufadas-pmg-isolated-db.yml'
   workflow_dispatch:
@@ -38,6 +40,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f tests/trufadas-pmg/bootstrap.sql
       - name: Aplicar migration em banco descartavel
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261101160000_trufadas_pmg_nove_skus_20261101.sql
+      - name: Aplicar expansão Oreo isolada
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261129154500_trufadas_oreo_pmg.sql
       - name: Contratos, RLS simulado, estoque, cancelamento e baixa unica
         run: psql -v ON_ERROR_STOP=1 -f tests/trufadas-pmg/assert.sql
       - name: Instalar driver SQL de teste

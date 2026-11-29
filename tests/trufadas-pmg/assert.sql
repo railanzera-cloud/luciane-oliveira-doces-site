@@ -4,13 +4,13 @@ DO $$
 DECLARE n integer;st public.item_status;v bigint;v2 bigint; available integer;
 BEGIN
  SELECT count(*) INTO n FROM public.crocante_inventory WHERE item_key LIKE 'trufada_%';
- IF n<>9 THEN RAISE EXCEPTION 'Esperava 9 estoques, encontrou %',n; END IF;
+ IF n<>12 THEN RAISE EXCEPTION 'Esperava 12 estoques, encontrou %',n; END IF;
  SELECT count(*) INTO n FROM public.crocante_inventory
  WHERE item_key LIKE 'trufada_%' AND total_stock=0 AND is_enabled=false;
- IF n<>9 THEN RAISE EXCEPTION 'Novos estoques devem iniciar zerados e inativos'; END IF;
+ IF n<>12 THEN RAISE EXCEPTION 'Novos estoques devem iniciar zerados e inativos'; END IF;
  SELECT count(*) INTO n FROM public.menu_availability
  WHERE item_key LIKE 'trufada_%' AND status='sold_out';
- IF n<>9 THEN RAISE EXCEPTION 'Nove itens indisponíveis após migração'; END IF;
+ IF n<>12 THEN RAISE EXCEPTION 'Doze itens indisponíveis após migração'; END IF;
  SELECT count(*) INTO n FROM public.crocante_inventory
  WHERE item_key IN ('crocante_copo_ninho','crocante_copo_chocolate');
  IF n<>2 THEN RAISE EXCEPTION 'Perdeu legado'; END IF;
@@ -45,7 +45,7 @@ DECLARE old_count integer; new_count integer;
 BEGIN
  SELECT jsonb_array_length(public.admin_get_crocante_inventory()) INTO old_count;
  SELECT jsonb_array_length(public.admin_get_trufadas_pmg_inventory()) INTO new_count;
- IF old_count<>2 OR new_count<>11 THEN
+ IF old_count<>2 OR new_count<>14 THEN
    RAISE EXCEPTION 'Versioned RPC regression: old % new %',old_count,new_count;
  END IF;
  IF has_function_privilege('anon','public.admin_get_trufadas_pmg_inventory()','EXECUTE') THEN
@@ -133,3 +133,12 @@ END;
 $$;
 
 SELECT 'TRUFADAS_PMG_SYNTHETIC_DB_ASSERTIONS_PASS' AS test_result;
+
+-- Oreo: synthetic order, isolated stock and cancellation. Never run this on production.
+SELECT public.admin_set_trufadas_pmg_inventory('trufada_oreo_m',2,1,true);
+SELECT public.admin_set_trufadas_pmg_inventory('trufada_oreo_g',3,1,true);
+INSERT INTO public.orders(id) VALUES('00000000-0000-4000-8000-000000000009');
+INSERT INTO public.order_items(order_uuid,item_key,quantity) VALUES ('00000000-0000-4000-8000-000000000009','trufada_oreo_m',1),('00000000-0000-4000-8000-000000000009','trufada_oreo_g',1);
+DO $$ BEGIN IF public.lod_crocante_active_reserved('trufada_oreo_m')<>1 OR public.lod_crocante_active_reserved('trufada_oreo_g')<>1 OR public.lod_crocante_active_reserved('trufada_oreo_p')<>0 THEN RAISE EXCEPTION 'Oreo hold mismatch'; END IF; END $$;
+UPDATE public.orders SET order_status='cancelled' WHERE id='00000000-0000-4000-8000-000000000009';
+DO $$ BEGIN IF public.lod_crocante_active_reserved('trufada_oreo_m')<>0 OR public.lod_crocante_active_reserved('trufada_oreo_g')<>0 THEN RAISE EXCEPTION 'Oreo cancel mismatch'; END IF; END $$;

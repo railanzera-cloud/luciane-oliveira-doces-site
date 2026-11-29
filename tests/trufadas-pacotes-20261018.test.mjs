@@ -14,7 +14,7 @@ test("Trufadas: nomes e IDs históricos protegidos na linha expandida",()=>{
   assert.match(page,/showLimitedCupView \? "Pipocas Trufadas"/);
   assert.doesNotMatch(page,/Escolha entre Ninho e Chocolate/);
 });
-test("Vitrine premium mostra três sabores com imagens distintas",()=>{
+test("Vitrine premium mostra quatro sabores com imagens distintas",()=>{
   assert.match(page,/TRUFADA_PRODUCT_IDS\.map/);
   assert.match(page,/product\.image/);
   assert.match(page,/aria-pressed=\{selected\}/);
@@ -22,6 +22,7 @@ test("Vitrine premium mostra três sabores com imagens distintas",()=>{
   assert.match(catalog,/pipocas-trufadas-ninho-20261101.webp/);
   assert.match(catalog,/pipocas-trufadas-pacoca-20261101.webp/);
   assert.match(catalog,/pipocas-trufadas-coco-queimado-20261101.webp/);
+  assert.match(catalog,/pipocas-trufadas-oreo-20261129.webp/);
 });
 test("Preço acompanha variante P M G, sem converter gramagem não confirmada",()=>{
   assert.match(page,/cupVariant\?\.price/);

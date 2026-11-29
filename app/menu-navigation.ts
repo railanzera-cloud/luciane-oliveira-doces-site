@@ -13,7 +13,10 @@ export function publicCategories(snapshot: AvailabilitySnapshot) {
 }
 
 export function categoryFromUrl(href: string): CategoryId | null {
-  const category = new URL(href).searchParams.get("categoria");
+  return menuCategory(new URL(href).searchParams.get("categoria"));
+}
+
+export function menuCategory(category?: string | null): CategoryId | null {
   if (category === "trufadas") return "pipocas";
   return category === "pipocas" || category === "fatias" || category === "cones" || category === "natal" ? category : null;
 }
@@ -35,8 +38,14 @@ export function resolveMenuCategory(snapshot: AvailabilitySnapshot, requested: C
   return null;
 }
 
+export function trufadaOreoFromUrl(href: string) {
+  const params = new URL(href).searchParams;
+  return params.get("categoria") === "trufadas" && params.get("sabor") === "oreo";
+}
+
 export function categoryUrl(href: string, category: CategoryId | "trufadas" | null) {
   const url = new URL(href);
+  url.searchParams.delete("sabor");
   if (category) url.searchParams.set("categoria", category);
   else url.searchParams.delete("categoria");
   return `${url.pathname}${url.search}${url.hash}`;
