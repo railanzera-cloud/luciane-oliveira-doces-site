@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "images/pipocas-trufadas-oreo-20261129.webp",
+  "files": [
+    {
+      "path": "images/pipocas-trufadas-oreo-20261129-360.webp",
+      "bytes": 29548,
+      "sha256": "92accd198252fbc9b80ad86a0d6e6aad2878e17c6ba676bb9d66a7f12d56c820",
+      "width": 360,
+      "height": 480
+    },
+    {
+      "path": "images/pipocas-trufadas-oreo-20261129-576.webp",
+      "bytes": 70178,
+      "sha256": "7c5b62684a1be9e140725b7928147d6555031f3770906912e4c653cd5465c922",
+      "width": 576,
+      "height": 768
+    },
+    {
+      "path": "images/pipocas-trufadas-oreo-20261129.webp",
+      "bytes": 243496,
+      "sha256": "6bc492216700c5ae944a5e25c4c486f505b169b93a49fc8e7cf26445c27f5169",
+      "width": 1086,
+      "height": 1448
+    }
+  ]
+}

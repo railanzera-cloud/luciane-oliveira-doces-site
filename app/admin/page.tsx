@@ -378,7 +378,7 @@ export default function AdminPage() {
             aria-selected={availabilitySection === "trufadas"} aria-controls="admin-availability-panel-trufadas"
             className={availabilitySection === "trufadas" ? "is-active" : ""}
             onClick={() => selectAvailabilitySection("trufadas")}>
-            <strong>Trufadas</strong><small>3 sabores · P/M/G</small>
+            <strong>Trufadas</strong><small>4 sabores · P/M/G</small>
           </button>
           <button type="button" role="tab" id="admin-availability-tab-gourmet"
             aria-selected={availabilitySection === "gourmet"} aria-controls="admin-availability-panel-gourmet"

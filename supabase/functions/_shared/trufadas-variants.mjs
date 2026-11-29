@@ -45,6 +45,15 @@ export const TRUFADAS_VARIANTS = Object.freeze({
       g: size("g", 1890, "trufada_coco_queimado_g"),
     }),
   }),
+  "trufada-oreo": Object.freeze({
+    productId: "trufada-oreo",
+    name: "Oreo",
+    sizes: Object.freeze({
+      p: size("p", 1490, "trufada_oreo_p"),
+      m: size("m", 1690, "trufada_oreo_m"),
+      g: size("g", 1890, "trufada_oreo_g"),
+    }),
+  }),
 });
 
 /** Produtos antigos permanecem historicos: nao reaproveitar chaves ou variantes. */

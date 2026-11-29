@@ -73,7 +73,7 @@ import {
   statusFor,
   type AvailabilitySnapshot,
 } from "@/app/menu-availability";
-import { categoryFromUrl, trufadasFromUrl, categoryUrl, menuCategory, publicCategories, resolveMenuCategory } from "@/app/menu-navigation";
+import { categoryFromUrl, trufadasFromUrl, trufadaOreoFromUrl, categoryUrl, menuCategory, publicCategories, resolveMenuCategory } from "@/app/menu-navigation";
 import { COLLECTION_COVER_SIZES, CONE_COVER, CONE_FALLBACK_COVER, SLICE_PHOTO_SIZES, collectionPhotoSources, slicePhotoSources } from "@/app/storefront-photos";
 import { useMenuAvailability } from "@/hooks/use-menu-availability";
 import { isLastSlicesWindow, LAST_SLICES_PRODUCT_IDS } from "@/app/last-slices-campaign";
@@ -363,7 +363,7 @@ function makeCartId() {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-const TRUFADA_PRODUCT_IDS = ["crocante-ninho", "trufada-pacoca", "trufada-coco-queimado"] as const;
+const TRUFADA_PRODUCT_IDS = ["crocante-ninho", "trufada-pacoca", "trufada-coco-queimado", "trufada-oreo"] as const;
 type TrufadaProductId = (typeof TRUFADA_PRODUCT_IDS)[number];
 const isTrufadaId = (id: string) => (TRUFADA_PRODUCT_IDS as readonly string[]).includes(id);
 // O preço da vitrine vem do catálogo real e acompanha mudanças comerciais.
@@ -801,6 +801,10 @@ export default function Home({ searchParams }: HomeProps) {
   function selectCupFlavor(flavor: TrufadaProductId) {
     if (cupFlavorPreview === flavor) return;
     setCupFlavorPreview(flavor);
+    const flavorUrl = new URL(window.location.href);
+    if (flavor === "trufada-oreo") flavorUrl.searchParams.set("sabor", "oreo");
+    else flavorUrl.searchParams.delete("sabor");
+    window.history.replaceState(window.history.state, "", flavorUrl.pathname + flavorUrl.search + flavorUrl.hash);
     setCupSizeId(null);
     setCupQuantity(1);
     setCupAddedNotice("");
@@ -1109,6 +1113,7 @@ export default function Home({ searchParams }: HomeProps) {
       }
       setRequestedCategory(requestedCategory);
       setShowLimitedCupView(trufadasFromUrl(window.location.href, window.history.state));
+      if (trufadaOreoFromUrl(window.location.href)) setCupFlavorPreview("trufada-oreo");
       setStorageReady(true);
     }, 0);
 
@@ -1116,6 +1121,9 @@ export default function Home({ searchParams }: HomeProps) {
       const category = categoryFromUrl(window.location.href);
       const isEdition = trufadasFromUrl(window.location.href, window.history.state);
       setShowLimitedCupView(isEdition);
+      setCupFlavorPreview(trufadaOreoFromUrl(window.location.href) ? "trufada-oreo" : null);
+      setCupSizeId(null);
+      setCupQuantity(1);
       setRequestedCategory(category);
       if (!category) {
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -2549,7 +2557,7 @@ export default function Home({ searchParams }: HomeProps) {
               <p className="eyebrow">Luciane Oliveira Doces</p>
               <h1>{entryCategory === "pipocas" ? showLimitedCupView ? "Pipocas Trufadas" : "Pipocas Gourmet" : entryCategory === "cones" ? "Cascão Trufado" : entryCategory === "natal" ? "Fatias de Chocottone" : "Fatias Artesanais"}</h1>
               <p className="entry-copy">{entryCategory === "pipocas"
-                ? showLimitedCupView ? "Três sabores artesanais em pacotes P, M e G." : "Escolha o tamanho e combine seus sabores."
+                ? showLimitedCupView ? "Quatro sabores artesanais em pacotes P, M e G." : "Escolha o tamanho e combine seus sabores."
                 : entryCategory === "cones" ? "Escolha seu sabor e a quantidade desejada." : entryCategory === "natal" ? "Edição especial de Natal · fatias recheadas." : showingMenu ? "Sabores disponíveis" : "Camadas artesanais"}</p>
               {(!showingMenu || (availability.ordersOpen && visibleCategories.length > 0)) && (
                 <p className="delivery-time-estimate" data-menu-placeholder={!showingMenu || undefined} aria-hidden={!showingMenu || undefined}>
@@ -2609,7 +2617,7 @@ export default function Home({ searchParams }: HomeProps) {
                   <CollectionChoice format="Pacotes com zíper" name="Pipocas Trufadas"
                     photo="/images/pipocas-trufadas-ninho-20261101.webp" photoWidth={1086} primary={!conesVisible}
                     fallback="/images/pipocas-trufadas-pacoca-20261101.webp"
-                    description="Ninho, Paçoca e Coco Queimado · P, M e G"
+                    description="Ninho, Paçoca, Coco Queimado e Oreo · P, M e G"
                     price={currency.format(TRUFADA_STARTING_PRICE)}
                     action={!pipocasAvailable || cupPhase === "sold-out" ? "Esgotado" : cupCanBeAddedFromCheckout ? "Ver sabores" : "Consultar sabores"}
                     disabled={!pipocasAvailable || cupPhase === "sold-out"} onClick={openLimitedCupEdition} />
@@ -2669,7 +2677,7 @@ export default function Home({ searchParams }: HomeProps) {
                 <h2>Escolha seu sabor</h2>
                 <small>Pacotes com zíper · P, M e G</small>
               </div>
-              <div className="limited-cup-duo is-trio" aria-label="Escolha um sabor de Pipocas Trufadas">
+              <div className="limited-cup-duo is-trio is-quartet" aria-label="Escolha um sabor de Pipocas Trufadas">
                 {TRUFADA_PRODUCT_IDS.map((id) => {
                   const product = PRODUCTS.find(candidate => candidate.id === id);
                   if (!product) return null;
@@ -2679,7 +2687,9 @@ export default function Home({ searchParams }: HomeProps) {
                       className={`limited-cup-duo-item ${selected ? "is-selected" : ""}`}
                       aria-pressed={selected} aria-label={`${product.name}, ${selected ? "selecionado" : "selecionar sabor"}`} aria-controls="crocantes-tamanhos" onClick={() => selectCupFlavor(id)}>
                       {product.image && <img src={product.image} alt={product.imageAlt ?? `Pipocas Trufadas ${product.name}`}
-                        width="840" height="1050" loading="lazy" decoding="async" />}
+                        srcSet={id === "trufada-oreo" ? "/images/pipocas-trufadas-oreo-20261129-360.webp 360w, /images/pipocas-trufadas-oreo-20261129-576.webp 576w, /images/pipocas-trufadas-oreo-20261129.webp 1086w" : undefined}
+                        sizes={id === "trufada-oreo" ? "(max-width: 759px) 45vw, 25vw" : undefined}
+                        width="1086" height="1448" loading="lazy" decoding="async" />}
                       <span className="limited-cup-card-check" aria-hidden="true"><Check size={16} /></span>
                       <span className="limited-cup-duo-caption">
                         <strong>{product.name}</strong>

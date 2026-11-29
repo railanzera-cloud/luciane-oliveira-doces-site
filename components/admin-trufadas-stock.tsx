@@ -41,7 +41,7 @@ function validatedRows(data: unknown): InventoryRow[] {
   });
   if (rows.length < TRUFADA_STOCK_ITEM_KEYS.length || FLAVOR_GROUPS.some(group =>
     group.sizes.some(({ itemKey }) => rows.filter(row => row.item_key === itemKey).length !== 1)
-  )) throw new Error("O servidor ainda não retornou os nove pacotes P, M e G.");
+  )) throw new Error("O servidor ainda não retornou todas as combinações P, M e G.");
   return rows;
 }
 
@@ -306,7 +306,7 @@ export function AdminTrufadasStock({
               <p className="admin-stock-warning" role="status"><AlertCircle size={15} /> {selectedRow.shortages} pedido(s) com falta registrada para conferir.</p>
             )}
           </div>
-        ) : <p className="admin-stock-placeholder">{loading ? "Consultando as nove combinações…" : "Estoque indisponível. Atualize para tentar novamente."}</p>}
+        ) : <p className="admin-stock-placeholder">{loading ? "Consultando as combinações de sabores e tamanhos…" : "Estoque indisponível. Atualize para tentar novamente."}</p>}
       </div>
 
       <p className="admin-stock-explainer"><CircleHelp size={15} aria-hidden="true" />

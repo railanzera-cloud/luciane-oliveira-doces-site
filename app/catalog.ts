@@ -222,6 +222,17 @@ export const PRODUCTS: Product[] = [
     options: [],
   },
   {
+    id: "trufada-oreo", kind: "popcorn", category: "Pipocas Trufadas",
+    name: "Oreo", available: true,
+    image: "/images/pipocas-trufadas-oreo-20261129.webp", imageAlt: "Pacote de pipoca trufada Oreo da Luciane Oliveira Doces",
+    variants: [
+      { id: "p", label: "Pacote P", whatsappLabel: "Pacote P", price: 14.9, maxOptions: 0, available: true },
+      { id: "m", label: "Pacote M", whatsappLabel: "Pacote M", price: 16.9, maxOptions: 0, available: true },
+      { id: "g", label: "Pacote G", whatsappLabel: "Pacote G", price: 18.9, maxOptions: 0, available: true },
+    ],
+    options: [],
+  },
+  {
     id: "crocante-chocolate", kind: "popcorn", category: "Pipocas Trufadas",
     name: "Caramelo e Chocolate", available: false,
     image: "/images/pipocas-trufadas-chocolate.avif?v=20261017-zoom2", imageAlt: "Pacote historico de Caramelo e Chocolate",
